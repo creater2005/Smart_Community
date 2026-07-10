@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>collecedata</name>
+  <version>0.0.0</version>
+  <description>ROS2 image collection nodes ported from the ROS1 collecedata package.</description>
+  <maintainer email="ljh@todo.todo">ljh</maintainer>
+  <license>TODO</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>urdf02_gazebo</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

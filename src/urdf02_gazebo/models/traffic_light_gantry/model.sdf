@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="traffic_light_gantry">
+    <static>true</static>
+
+    <link name="structure">
+      <!-- The car approaches from -X toward +X. From that view: red is left, yellow center, green right. -->
+      <visual name="left_leg">
+        <pose>0 0.27 0.325 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.65</size></box></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+      <collision name="left_leg_collision">
+        <pose>0 0.27 0.325 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.65</size></box></geometry>
+      </collision>
+
+      <visual name="right_leg">
+        <pose>0 -0.27 0.325 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.65</size></box></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+      <collision name="right_leg_collision">
+        <pose>0 -0.27 0.325 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.65</size></box></geometry>
+      </collision>
+
+      <visual name="top_bar">
+        <pose>0 0 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.60 0.05</size></box></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+      <collision name="top_bar_collision">
+        <pose>0 0 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.60 0.05</size></box></geometry>
+      </collision>
+
+      <visual name="signal_box">
+        <pose>-0.015 0 0.53 0 0 0</pose>
+        <geometry><box><size>0.06 0.42 0.18</size></box></geometry>
+        <material><ambient>0.01 0.01 0.01 1</ambient><diffuse>0.01 0.01 0.01 1</diffuse></material>
+      </visual>
+      <collision name="signal_box_collision">
+        <pose>-0.015 0 0.53 0 0 0</pose>
+        <geometry><box><size>0.06 0.42 0.18</size></box></geometry>
+      </collision>
+
+      <visual name="red_lens">
+        <pose>-0.055 0.14 0.53 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.055</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.30 0.01 0.01 1</ambient>
+          <diffuse>0.38 0.01 0.01 1</diffuse>
+        </material>
+      </visual>
+
+      <visual name="yellow_lens">
+        <pose>-0.055 0 0.53 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.055</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.30 0.23 0.01 1</ambient>
+          <diffuse>0.38 0.30 0.01 1</diffuse>
+        </material>
+      </visual>
+
+      <visual name="green_lens">
+        <pose>-0.055 -0.14 0.53 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.055</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.01 0.30 0.02 1</ambient>
+          <diffuse>0.01 0.38 0.03 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <plugin name="traffic_light_cycle" filename="libtraffic_light_cycle_plugin.so">
+      <green_duration>15.0</green_duration>
+      <yellow_duration>3.0</yellow_duration>
+      <red_duration>10.0</red_duration>
+    </plugin>
+  </model>
+</sdf>

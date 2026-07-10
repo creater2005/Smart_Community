@@ -1,0 +1,42 @@
+<sdf version="1.6">
+  <world name="traffic_light_test">
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <model name="test_lane">
+      <static>true</static>
+      <link name="lane">
+        <visual name="lane_surface">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry><box><size>3.0 0.80 0.002</size></box></geometry>
+          <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="left_lane_line">
+          <pose>0 0.42 0.003 0 0 0</pose>
+          <geometry><box><size>3.0 0.02 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="right_lane_line">
+          <pose>0 -0.42 0.003 0 0 0</pose>
+          <geometry><box><size>3.0 0.02 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://traffic_light_gantry</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>-2.0 -1.4 1.1 0 0.35 0.62</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>
