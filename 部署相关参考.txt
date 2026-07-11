@@ -8,6 +8,8 @@ colcon build 根据报错添加ROS2依赖
 
 配置Yolov8环境和paddleOCR环境，版本参考readme.md
 
-启动
+记得把工作空间路径放入~/.bashrc下
+
+启动scripts目录下的.sh文件即可运行
 
 
