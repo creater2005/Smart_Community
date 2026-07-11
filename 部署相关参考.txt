@@ -1,0 +1,13 @@
+请安装Ubuntu22.04 
+
+ROS2 humble部署请搜索鱼香ROS一键安装
+
+将此项目克隆至主文件夹
+
+colcon build 根据报错添加ROS2依赖
+
+配置Yolov8环境和paddleOCR环境，版本参考readme.md
+
+启动
+
+
