@@ -23,6 +23,8 @@ Makefile
 Thumbs.db
 
 # Runtime captures and local databases
+run_logs/
+yolo_output/
 *.bag
 *.db3
 *.mcap

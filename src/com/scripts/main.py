@@ -14,10 +14,16 @@ class MainPublisher(Node):
     def __init__(self):
         super().__init__('main_node')
         self.state_by_waypoint = {}
+        self.skipped_source_waypoints = {2, 3, 4, 5, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23}
+        self.green_gate_source_waypoints = {1, 12}
         self.waypoints = self.build_lane_center_waypoints()
         self.waypoint_index = 0
         self.waiting_for_arrival = False
-        self.green_gate_waypoints = {1, 12}
+        self.green_gate_waypoints = {
+            index
+            for index, waypoint in enumerate(self.waypoints, start=1)
+            if waypoint["green_gate"]
+        }
         self.pending_green_waypoint = None
         self.traffic_light_state = "unknown"
         self.traffic_light_stamp_ns = None
@@ -36,6 +42,7 @@ class MainPublisher(Node):
         self.get_logger().info("创建发布器: /image_pub_state, /waypoints, /patrol_finished, /traffic_light_required")
         self.get_logger().info("订阅话题: /patrol_start, /navigation_status, /traffic_light_state")
         self.get_logger().info(f"准备发布 {len(self.waypoints)} 个导航点")
+        self.get_logger().info("已跳过原始导航点: 2, 3, 4, 5, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23")
 
     def build_lane_center_waypoints(self):
         def normalize_yaw(yaw):
@@ -65,20 +72,25 @@ class MainPublisher(Node):
             (0.620, -0.000, -math.pi / 2),
             (0.620, -0.000, math.pi),
             (0.000, -0.000, math.pi),
-            (0.000, -0.000, 0.0),
+            (-0.050, -0.080, 0.0),
         ]
-        state_by_index = {
+        state_by_source_index = {
             7: "到达A街区",
             8: "到达B街区",
             18: "到达停车区域",
         }
         waypoints = []
-        for index, (ros1_x, ros1_y, ros1_yaw) in enumerate(ros1_waypoints, start=1):
+        for source_index, (ros1_x, ros1_y, ros1_yaw) in enumerate(ros1_waypoints, start=1):
+            if source_index in self.skipped_source_waypoints:
+                continue
+
             waypoints.append({
                 "x": round(-ros1_y, 3),
                 "y": round(ros1_x, 3),
                 "yaw": normalize_yaw(ros1_yaw + math.pi / 2),
-                "state": state_by_index.get(index),
+                "state": state_by_source_index.get(source_index),
+                "green_gate": source_index in self.green_gate_source_waypoints,
+                "source_index": source_index,
             })
         return waypoints
 

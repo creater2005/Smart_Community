@@ -1,0 +1,14 @@
+ARG BASE_IMAGE=demo05-ros2-gpu:humble-cu118
+FROM ${BASE_IMAGE}
+
+ARG ROS_DISTRO=humble
+ENV ROS_DISTRO=${ROS_DISTRO}
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+WORKDIR /demo05_ros2_ws
+
+COPY . /demo05_ros2_ws
+
+RUN rm -rf build/com build/nav_demo install/com install/nav_demo log && \
+    source "/opt/ros/${ROS_DISTRO}/setup.bash" && \
+    colcon build --symlink-install --packages-select com nav_demo

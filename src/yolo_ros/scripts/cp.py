@@ -16,6 +16,35 @@ from std_msgs.msg import String
 from ultralytics import YOLO
 
 
+def str_to_bool(value, default=False):
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def str_to_int(value, default=0):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def resolve_yolo_device(value):
+    requested = str(value or 'auto').strip().lower()
+    if requested in ('', 'auto'):
+        try:
+            import torch
+
+            return 'cuda:0' if torch.cuda.is_available() else 'cpu'
+        except Exception:
+            return 'cpu'
+    if requested.isdigit():
+        return f'cuda:{requested}'
+    return requested
+
+
 def get_workspace_dir(package_share):
     return os.environ.get(
         'DEMO05_WORKSPACE',
@@ -31,19 +60,29 @@ class LicensePlateRecognizer(Node):
         default_output_dir = os.path.join(get_workspace_dir(package_share), 'yolo_output', 'license_plate')
         self.declare_parameter('model_path', default_model_path)
         self.declare_parameter('output_dir', default_output_dir)
+        self.declare_parameter('device', os.environ.get('YOLO_DEVICE', 'auto'))
+        self.declare_parameter('ocr_use_gpu', str_to_bool(os.environ.get('PADDLEOCR_USE_GPU'), True))
+        self.declare_parameter('ocr_gpu_id', str_to_int(os.environ.get('PADDLEOCR_GPU_ID'), 0))
 
         self.model_path = self.get_parameter('model_path').value
+        self.yolo_device = resolve_yolo_device(self.get_parameter('device').value)
         self.model = YOLO(self.model_path)
+        self.model.to(self.yolo_device)
         self.get_logger().info(f"YOLOv8模型加载成功! 类别数: {len(self.model.names)}")
         self.get_logger().info(f"模型类别名称: {self.model.names}")
+        self.get_logger().info(f"YOLO device: {self.yolo_device}")
 
+        ocr_use_gpu = str_to_bool(self.get_parameter('ocr_use_gpu').value, True)
+        ocr_gpu_id = str_to_int(self.get_parameter('ocr_gpu_id').value, 0)
         self.ocr = PaddleOCR(
             use_angle_cls=True,
             lang='ch',
-            use_gpu=False,
+            use_gpu=ocr_use_gpu,
+            gpu_id=ocr_gpu_id,
             show_log=False,
             ocr_version='PP-OCRv3',
         )
+        self.get_logger().info(f"PaddleOCR use_gpu={ocr_use_gpu} gpu_id={ocr_gpu_id}")
         self.get_logger().info("PaddleOCR初始化完成")
 
         self.bridge = CvBridge()
@@ -119,7 +158,7 @@ class LicensePlateRecognizer(Node):
             filename = f"plate_{timestamp}"
             cv2.imwrite(os.path.join(self.original_dir, f"{filename}_original.jpg"), cv_image)
 
-            results = self.model(cv_image)
+            results = self.model(cv_image, device=self.yolo_device)
             plates_found = False
             plate_texts = []
             result_image = cv_image.copy()

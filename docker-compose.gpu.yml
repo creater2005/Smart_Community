@@ -1,0 +1,30 @@
+services:
+  demo05:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: demo05-ros2-gpu:humble-cu118
+    container_name: demo05_ros2_gpu
+    gpus: all
+    stdin_open: true
+    tty: true
+    environment:
+      DEMO05_WORKSPACE: /demo05_ros2_ws
+      DEMO05_XVFB: ${DEMO05_XVFB:-1}
+      GUI: ${GUI:-false}
+      RVIZ: ${RVIZ:-false}
+      YOLO_DEVICE: ${YOLO_DEVICE:-0}
+      PADDLEOCR_USE_GPU: ${PADDLEOCR_USE_GPU:-true}
+      PADDLEOCR_GPU_ID: ${PADDLEOCR_GPU_ID:-0}
+      YOLO_CONFIG_DIR: /tmp
+      MPLCONFIGDIR: /tmp/matplotlib
+      GAZEBO_MODEL_DATABASE_URI: ""
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics,display,video
+      QT_X11_NO_MITSHM: "1"
+      DISPLAY: ${DISPLAY:-host.docker.internal:0.0}
+    shm_size: 2gb
+    volumes:
+      - ./run_logs:/demo05_ros2_ws/run_logs
+      - ./yolo_output:/demo05_ros2_ws/yolo_output
+    command: ["bash", "scripts/start_smart_community.sh"]

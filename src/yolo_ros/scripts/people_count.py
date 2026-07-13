@@ -13,6 +13,20 @@ from std_msgs.msg import String
 from ultralytics import YOLO
 
 
+def resolve_yolo_device(value):
+    requested = str(value or 'auto').strip().lower()
+    if requested in ('', 'auto'):
+        try:
+            import torch
+
+            return 'cuda:0' if torch.cuda.is_available() else 'cpu'
+        except Exception:
+            return 'cpu'
+    if requested.isdigit():
+        return f'cuda:{requested}'
+    return requested
+
+
 def get_workspace_dir(package_share):
     return os.environ.get(
         'DEMO05_WORKSPACE',
@@ -28,14 +42,18 @@ class MultiAreaProcessor(Node):
         default_output_dir = os.path.join(get_workspace_dir(package_share), 'yolo_output', 'people')
         self.declare_parameter('model_path', default_model_path)
         self.declare_parameter('output_dir', default_output_dir)
+        self.declare_parameter('device', os.environ.get('YOLO_DEVICE', 'auto'))
 
         model_path = self.get_parameter('model_path').value
         self.output_dir = self.get_parameter('output_dir').value
+        self.yolo_device = resolve_yolo_device(self.get_parameter('device').value)
         os.makedirs(os.path.join(self.output_dir, 'A'), exist_ok=True)
         os.makedirs(os.path.join(self.output_dir, 'B'), exist_ok=True)
 
         self.model = YOLO(model_path)
+        self.model.to(self.yolo_device)
         self.get_logger().info("YOLOv8 model loaded successfully!")
+        self.get_logger().info(f"YOLO device: {self.yolo_device}")
         self.get_logger().info(f"检测结果图片输出目录: {self.output_dir}")
 
         self.class_names = {0: 'community', 1: 'non_community'}
@@ -92,7 +110,7 @@ class MultiAreaProcessor(Node):
                 return
 
             self.get_logger().info(f"Processing image for area {area}: {cv_image.shape}")
-            results = self.model(cv_image)
+            results = self.model(cv_image, device=self.yolo_device)
             community_count = 0
             non_community_count = 0
             processed_image = cv_image.copy()

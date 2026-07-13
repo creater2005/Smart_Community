@@ -1,0 +1,17 @@
+.git/
+build/
+install/
+log/
+run_logs/
+yolo_output/
+__pycache__/
+*.pyc
+*.pyo
+*.bag
+*.db3
+*.mcap
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
