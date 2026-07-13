@@ -1,5 +1,20 @@
 # demo05_ros2_ws
 
+## Docker 部署
+
+Win11 + NVIDIA GPU 的 Docker 部署教程请看 [DEPLOYMENT.md](DEPLOYMENT.md)。这里包含 Docker Desktop/WSL2 前置配置、GPU 自检、镜像构建、WSLg 显示 Gazebo/RViz、快速重构和迁移到其他电脑的步骤。
+
+Docker 镜像和 GPU 运行细节也可以参考 [docker/README-gpu-win11.md](docker/README-gpu-win11.md)。
+
+快速启动示例：
+
+```powershell
+cd E:\demo05_ros2_ws
+.\scripts\docker-build.cmd
+.\scripts\docker-run.cmd -CheckOnly
+.\scripts\docker-run-wslg.cmd --full-gui
+```
+
 `demo05_ros2_ws` 是一个基于 ROS 2 Humble 的智慧社区仿真工作空间，集成 Gazebo 场景、小车 URDF、Nav2 导航、YOLO 图像识别、PaddleOCR 车牌文字识别和任务主控逻辑。
 
 系统启动后，小车会在 Gazebo 社区场景中按预设航点巡逻。Nav2 负责路径规划和运动控制，主控节点按导航状态继续发布航点；到达指定区域后触发图像识别，车牌区域由 YOLO 检测后交给 PaddleOCR 识别文字，红绿灯识别结果用于控制部分航点是否继续通行。
